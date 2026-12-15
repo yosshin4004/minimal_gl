@@ -1582,24 +1582,16 @@ static bool AppSetupCurrentGraphicsShader(){
 }
 
 static bool AppSetupCurrentSoundShader(){
-	/*
-		シェーダコンパイル中にも再生位置は進んでしまう。
-		一時停止して先頭にシーク、サウンド生成が完了したのち再生する。
-	*/
-
 	s_soundCreateShaderSucceeded = SoundSetupShader(s_soundShaderCode);
 	if (s_soundCreateShaderSucceeded == false) {
 		return false;
 	}
 	UserUniformParseShaderAnnotations(UserUniformCategoryIndex_Sound, s_soundShaderCode);
-	if (s_preferenceSettings.enableAutoRestartBySoundShader) {
-		SoundPauseWaveOut();
-		SoundSeekWaveOut(0);
-	}
 	SoundClearOutputBuffer();
-	SoundUpdate();
 	if (s_preferenceSettings.enableAutoRestartBySoundShader) {
 		AppRestart();
+	} else {
+		SoundUpdate();
 	}
 	return true;
 }

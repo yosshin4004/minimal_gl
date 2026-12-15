@@ -193,7 +193,7 @@ static LRESULT CALLBACK MainWndProc(
 			return 0;
 		} break;
 
-		/* マウスボタンの押下と開放を検出 */
+		/* マウスボタンの押下と解放を検出 */
 		case WM_LBUTTONDOWN: {
 			if (ImGui::GetIO().WantCaptureMouse == false) AppMouseLButtonDown();
 			return 0;

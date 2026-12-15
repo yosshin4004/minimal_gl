@@ -260,7 +260,20 @@ static bool SoundDeleteSoundOutputBuffer(){
 }
 
 void SoundClearOutputBuffer(){
-	memset(s_synthRingBuffer.samples, 0, NUM_SYNTH_RING_BUFFER_SIZE_IN_BYTES);
+	/*
+		音声出力スレッドが、クリア中のバッファからサンプルをコピーしないようにするため
+		クリティカルセクションに入る。
+	*/
+	EnterCriticalSection(&s_waveOut.criticalSection);
+
+	/* 合成シェーダの書き込み後に、同じ GL コマンド列で初期化する。 */
+	glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
+	glClearNamedBufferData(s_soundOutputSsbo, GL_R32F, GL_RED, GL_FLOAT, NULL);
+
+	/* 初期化の完了後に WASAPI スレッドの読み取りを許可する。 */
+	glFinish();
+
+	LeaveCriticalSection(&s_waveOut.criticalSection);
 }
 
 GLuint SoundGetOutputSsbo(){
